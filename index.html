@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AGI News - AI Model Leaderboard</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #161b22;
+      --surface-hover: #1c2333;
+      --border: #30363d;
+      --text: #e6edf3;
+      --text-secondary: #8b949e;
+      --accent: #58a6ff;
+      --accent-dim: #1f3a5f;
+      --gold: #ffd700;
+      --silver: #c0c0c0;
+      --bronze: #cd7f32;
+      --green: #3fb950;
+      --red: #f85149;
+      --radius: 8px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 20px 0;
+      position: sticky;
+      top: 0;
+      background: var(--bg);
+      z-index: 100;
+      backdrop-filter: blur(12px);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--accent), #a371f7);
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .logo h1 {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .logo span {
+      color: var(--accent);
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+
+    .update-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      font-size: 12px;
+    }
+
+    .update-badge .dot {
+      width: 6px;
+      height: 6px;
+      background: var(--green);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* Hero Section */
+    .hero {
+      text-align: center;
+      padding: 48px 0 32px;
+    }
+
+    .hero h2 {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, var(--text), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      color: var(--text-secondary);
+      font-size: 15px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* Stats Row */
+    .stats-row {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      margin: 24px 0 32px;
+      flex-wrap: wrap;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 24px;
+      text-align: center;
+      min-width: 140px;
+    }
+
+    .stat-card .value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .stat-card .label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 10px 12px 10px 36px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-box::before {
+      content: "\1F50D";
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 14px;
+      opacity: 0.5;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 8px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      color: var(--text-secondary);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .filter-btn.active {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Benchmark Tabs */
+    .benchmark-tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .bench-tab {
+      padding: 6px 14px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      color: var(--text-secondary);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .bench-tab:hover {
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    .bench-tab.active {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Table */
+    .table-wrapper {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    thead {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    th {
+      padding: 12px 16px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      transition: color 0.2s;
+    }
+
+    th:hover { color: var(--text); }
+
+    th.sorted { color: var(--accent); }
+
+    th .sort-arrow {
+      display: inline-block;
+      margin-left: 4px;
+      opacity: 0.3;
+      transition: opacity 0.2s;
+      font-size: 10px;
+    }
+
+    th.sorted .sort-arrow { opacity: 1; }
+
+    td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    tr:hover td { background: var(--surface-hover); }
+
+    /* Rank badges */
+    .rank {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .rank-1 { background: rgba(255,215,0,0.15); color: var(--gold); }
+    .rank-2 { background: rgba(192,192,192,0.15); color: var(--silver); }
+    .rank-3 { background: rgba(205,127,50,0.15); color: var(--bronze); }
+
+    /* Model info */
+    .model-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .model-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .model-name {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .model-org {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Score bar */
+    .score-cell {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 120px;
+    }
+
+    .score-bar {
+      flex: 1;
+      height: 6px;
+      background: var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+      max-width: 80px;
+    }
+
+    .score-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.6s ease;
+    }
+
+    .score-value {
+      font-weight: 600;
+      min-width: 40px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Tags */
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .tag-open { background: rgba(63,185,80,0.15); color: var(--green); }
+    .tag-proprietary { background: rgba(248,81,73,0.15); color: var(--red); }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 32px 0;
+      color: var(--text-secondary);
+      font-size: 13px;
+      border-top: 1px solid var(--border);
+      margin-top: 48px;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover { text-decoration: underline; }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 48px 16px;
+      color: var(--text-secondary);
+    }
+
+    .empty-state .icon { font-size: 32px; margin-bottom: 12px; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .hero h2 { font-size: 24px; }
+      .stats-row { gap: 8px; }
+      .stat-card { min-width: 100px; padding: 12px 16px; }
+      .stat-card .value { font-size: 20px; }
+      .controls { flex-direction: column; }
+      td, th { padding: 10px 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container header-inner">
+      <a class="logo" href="#">
+        <div class="logo-icon">A</div>
+        <h1>AGI <span>News</span></h1>
+      </a>
+      <div class="header-meta">
+        <div class="update-badge">
+          <span class="dot"></span>
+          Last updated: <span id="update-time">June 2025</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h2>AI Model Leaderboard</h2>
+      <p>Comprehensive benchmarks across reasoning, coding, math, and general knowledge for leading AI models.</p>
+    </section>
+
+    <section class="stats-row" id="stats-row"></section>
+
+    <section class="controls">
+      <div class="search-box">
+        <input type="text" id="search" placeholder="Search models..." />
+      </div>
+      <div class="filter-group" id="filter-group"></div>
+    </section>
+
+    <section class="benchmark-tabs" id="benchmark-tabs"></section>
+
+    <section class="table-wrapper">
+      <table>
+        <thead id="table-head"></thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>AGI News Leaderboard &mdash; Data sourced from public benchmark results.</p>
+      <p style="margin-top:4px;">Built with care. <a href="https://github.com/cylexzhang/AGI_News" target="_blank">GitHub</a></p>
+    </div>
+  </footer>
+
+<script>
+// ── Data ──
+const MODELS = [
+  { name: "GPT-4o",             org: "OpenAI",      type: "proprietary", params: "N/A",    mmlu: 88.7, gpqa: 53.6, humaneval: 90.2, math: 76.6, arc: 96.4, avg: 81.1, color: "#10a37f" },
+  { name: "Claude 3.5 Sonnet",  org: "Anthropic",   type: "proprietary", params: "N/A",    mmlu: 88.3, gpqa: 59.4, humaneval: 92.0, math: 78.3, arc: 95.2, avg: 82.6, color: "#d4a27f" },
+  { name: "Claude 4 Opus",      org: "Anthropic",   type: "proprietary", params: "N/A",    mmlu: 90.1, gpqa: 64.2, humaneval: 95.1, math: 83.5, arc: 97.0, avg: 86.0, color: "#d4a27f" },
+  { name: "Gemini 2.5 Pro",     org: "Google",      type: "proprietary", params: "N/A",    mmlu: 90.2, gpqa: 63.8, humaneval: 93.5, math: 84.2, arc: 97.2, avg: 85.8, color: "#4285f4" },
+  { name: "Gemini 2.5 Flash",   org: "Google",      type: "proprietary", params: "N/A",    mmlu: 87.5, gpqa: 55.1, humaneval: 88.4, math: 74.8, arc: 94.6, avg: 80.1, color: "#4285f4" },
+  { name: "o3",                 org: "OpenAI",      type: "proprietary", params: "N/A",    mmlu: 91.5, gpqa: 69.7, humaneval: 96.2, math: 88.9, arc: 97.8, avg: 88.8, color: "#10a37f" },
+  { name: "o4-mini",            org: "OpenAI",      type: "proprietary", params: "N/A",    mmlu: 89.3, gpqa: 60.5, humaneval: 93.8, math: 82.1, arc: 96.5, avg: 84.4, color: "#10a37f" },
+  { name: "Grok-3",             org: "xAI",         type: "proprietary", params: "N/A",    mmlu: 89.8, gpqa: 58.7, humaneval: 91.3, math: 80.4, arc: 96.1, avg: 83.3, color: "#1d9bf0" },
+  { name: "DeepSeek-R1",        org: "DeepSeek",    type: "open",        params: "671B",   mmlu: 90.8, gpqa: 71.5, humaneval: 92.8, math: 97.3, arc: 95.0, avg: 89.5, color: "#5b6ee1" },
+  { name: "DeepSeek-V3",        org: "DeepSeek",    type: "open",        params: "685B",   mmlu: 88.5, gpqa: 59.1, humaneval: 89.6, math: 78.0, arc: 94.8, avg: 82.0, color: "#5b6ee1" },
+  { name: "Llama 4 Maverick",   org: "Meta",        type: "open",        params: "400B",   mmlu: 89.2, gpqa: 62.5, humaneval: 90.5, math: 79.8, arc: 95.5, avg: 83.5, color: "#0668e1" },
+  { name: "Llama 4 Scout",      org: "Meta",        type: "open",        params: "109B",   mmlu: 86.8, gpqa: 54.3, humaneval: 86.2, math: 72.5, arc: 93.1, avg: 78.6, color: "#0668e1" },
+  { name: "Qwen3-235B",         org: "Alibaba",     type: "open",        params: "235B",   mmlu: 89.5, gpqa: 65.8, humaneval: 92.6, math: 85.7, arc: 96.0, avg: 85.9, color: "#ff6a00" },
+  { name: "Qwen3-32B",          org: "Alibaba",     type: "open",        params: "32B",    mmlu: 85.2, gpqa: 52.8, humaneval: 86.5, math: 73.1, arc: 92.4, avg: 78.0, color: "#ff6a00" },
+  { name: "Mistral Large 2",    org: "Mistral",     type: "open",        params: "123B",   mmlu: 86.9, gpqa: 52.1, humaneval: 88.7, math: 74.5, arc: 94.0, avg: 79.2, color: "#f24822" },
+  { name: "Command R+",         org: "Cohere",      type: "proprietary", params: "104B",   mmlu: 84.5, gpqa: 48.2, humaneval: 82.1, math: 68.9, arc: 91.3, avg: 75.0, color: "#39594d" },
+  { name: "Yi-Lightning",       org: "01.AI",       type: "proprietary", params: "N/A",    mmlu: 85.8, gpqa: 50.5, humaneval: 84.3, math: 70.2, arc: 92.8, avg: 76.7, color: "#6e4bff" },
+  { name: "Phi-4",              org: "Microsoft",   type: "open",        params: "14B",    mmlu: 84.8, gpqa: 50.2, humaneval: 85.1, math: 72.8, arc: 92.0, avg: 77.0, color: "#00a4ef" },
+];
+
+const BENCHMARKS = {
+  avg:       { label: "Overall",      description: "Average across all benchmarks" },
+  mmlu:      { label: "MMLU",         description: "Massive Multitask Language Understanding" },
+  gpqa:      { label: "GPQA",         description: "Graduate-Level Google-Proof Q&A" },
+  humaneval: { label: "HumanEval",    description: "Code Generation" },
+  math:      { label: "MATH",         description: "Competition Mathematics" },
+  arc:       { label: "ARC-C",        description: "AI2 Reasoning Challenge" },
+};
+
+// ── State ──
+let currentSort = { key: "avg", dir: "desc" };
+let currentFilter = "all";
+let currentBenchmark = "avg";
+let searchQuery = "";
+
+// ── Render functions ──
+function getScoreColor(score) {
+  if (score >= 90) return "var(--green)";
+  if (score >= 80) return "var(--accent)";
+  if (score >= 70) return "#d29922";
+  return "var(--red)";
+}
+
+function renderStats() {
+  const el = document.getElementById("stats-row");
+  const total = MODELS.length;
+  const openCount = MODELS.filter(m => m.type === "open").length;
+  const bestModel = [...MODELS].sort((a, b) => b.avg - a.avg)[0];
+  const orgs = new Set(MODELS.map(m => m.org)).size;
+
+  el.innerHTML = `
+    <div class="stat-card"><div class="value">${total}</div><div class="label">Models</div></div>
+    <div class="stat-card"><div class="value">${orgs}</div><div class="label">Organizations</div></div>
+    <div class="stat-card"><div class="value">${openCount}</div><div class="label">Open Weight</div></div>
+    <div class="stat-card"><div class="value">${bestModel.avg.toFixed(1)}</div><div class="label">Top Score</div></div>
+  `;
+}
+
+function renderFilters() {
+  const el = document.getElementById("filter-group");
+  const filters = [
+    { key: "all", label: "All Models" },
+    { key: "open", label: "Open Weight" },
+    { key: "proprietary", label: "Proprietary" },
+  ];
+  el.innerHTML = filters.map(f =>
+    `<button class="filter-btn ${currentFilter === f.key ? 'active' : ''}" data-filter="${f.key}">${f.label}</button>`
+  ).join("");
+  el.querySelectorAll(".filter-btn").forEach(btn =>
+    btn.addEventListener("click", () => { currentFilter = btn.dataset.filter; render(); })
+  );
+}
+
+function renderBenchmarkTabs() {
+  const el = document.getElementById("benchmark-tabs");
+  el.innerHTML = Object.entries(BENCHMARKS).map(([key, b]) =>
+    `<button class="bench-tab ${currentBenchmark === key ? 'active' : ''}" data-bench="${key}" title="${b.description}">${b.label}</button>`
+  ).join("");
+  el.querySelectorAll(".bench-tab").forEach(btn =>
+    btn.addEventListener("click", () => {
+      currentBenchmark = btn.dataset.bench;
+      currentSort = { key: currentBenchmark, dir: "desc" };
+      render();
+    })
+  );
+}
+
+function renderTable() {
+  const benchKeys = Object.keys(BENCHMARKS);
+  const headEl = document.getElementById("table-head");
+  const bodyEl = document.getElementById("table-body");
+
+  // Columns
+  const columns = [
+    { key: "_rank", label: "#", sortable: false },
+    { key: "_model", label: "Model", sortable: false },
+    { key: "params", label: "Params", sortable: false },
+    { key: "_type", label: "Type", sortable: false },
+    ...benchKeys.map(k => ({ key: k, label: BENCHMARKS[k].label, sortable: true })),
+  ];
+
+  // Header
+  headEl.innerHTML = `<tr>${columns.map(c => {
+    const sorted = currentSort.key === c.key;
+    const arrow = sorted ? (currentSort.dir === "asc" ? "\u25B2" : "\u25BC") : "\u25BC";
+    return `<th class="${sorted ? 'sorted' : ''}" ${c.sortable ? `data-sort="${c.key}"` : ''}>${c.label}${c.sortable ? `<span class="sort-arrow">${arrow}</span>` : ''}</th>`;
+  }).join("")}</tr>`;
+
+  headEl.querySelectorAll("th[data-sort]").forEach(th =>
+    th.addEventListener("click", () => {
+      const key = th.dataset.sort;
+      if (currentSort.key === key) {
+        currentSort.dir = currentSort.dir === "desc" ? "asc" : "desc";
+      } else {
+        currentSort = { key, dir: "desc" };
+      }
+      render();
+    })
+  );
+
+  // Filter + search
+  let data = [...MODELS];
+  if (currentFilter !== "all") data = data.filter(m => m.type === currentFilter);
+  if (searchQuery) {
+    const q = searchQuery.toLowerCase();
+    data = data.filter(m => m.name.toLowerCase().includes(q) || m.org.toLowerCase().includes(q));
+  }
+
+  // Sort
+  data.sort((a, b) => {
+    const av = a[currentSort.key], bv = b[currentSort.key];
+    return currentSort.dir === "desc" ? bv - av : av - bv;
+  });
+
+  if (data.length === 0) {
+    bodyEl.innerHTML = `<tr><td colspan="${columns.length}"><div class="empty-state"><div class="icon">:(</div><div>No models found</div></div></td></tr>`;
+    return;
+  }
+
+  bodyEl.innerHTML = data.map((m, i) => {
+    const rank = i + 1;
+    const rankClass = rank <= 3 ? `rank rank-${rank}` : "rank";
+    const initial = m.name.charAt(0).toUpperCase();
+
+    return `<tr>
+      <td><span class="${rankClass}">${rank}</span></td>
+      <td>
+        <div class="model-cell">
+          <div class="model-avatar" style="background:${m.color}22;color:${m.color}">${initial}</div>
+          <div>
+            <div class="model-name">${m.name}</div>
+            <div class="model-org">${m.org}</div>
+          </div>
+        </div>
+      </td>
+      <td style="color:var(--text-secondary)">${m.params}</td>
+      <td><span class="tag tag-${m.type}">${m.type === "open" ? "Open" : "Proprietary"}</span></td>
+      ${benchKeys.map(k => {
+        const v = m[k];
+        const color = getScoreColor(v);
+        const highlighted = k === currentBenchmark;
+        return `<td>
+          <div class="score-cell">
+            <div class="score-bar"><div class="score-fill" style="width:${v}%;background:${color}"></div></div>
+            <span class="score-value" style="color:${highlighted ? color : 'var(--text)'};font-weight:${highlighted ? 700 : 500}">${v.toFixed(1)}</span>
+          </div>
+        </td>`;
+      }).join("")}
+    </tr>`;
+  }).join("");
+}
+
+function render() {
+  renderFilters();
+  renderBenchmarkTabs();
+  renderTable();
+}
+
+// ── Init ──
+document.getElementById("search").addEventListener("input", e => {
+  searchQuery = e.target.value;
+  render();
+});
+
+renderStats();
+render();
+</script>
+</body>
+</html>
